@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SkyShield VPN — Бесплатно. Безопасно. Навсегда.</title>
+    <!-- Tailwind CSS + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap');
+        * { font-family: 'Inter', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0b1120; overflow-x: hidden; }
+        
+        /* стеклянный навбар */
+        .glass-nav {
+            background: rgba(11, 17, 32, 0.75);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.4);
+        }
+        
+        /* градиентный текст */
+        .gradient-text {
+            background: linear-gradient(120deg, #38bdf8, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* hero радиальный фон */
+        .hero-glow {
+            background: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(56, 189, 248, 0.2), rgba(11, 17, 32, 0.95) 75%);
+        }
+        
+        /* анимации появления */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .delay-100 { transition-delay: 0.05s; }
+        .delay-200 { transition-delay: 0.1s; }
+        .delay-300 { transition-delay: 0.2s; }
+        
+        /* карточки серверов */
+        .server-card {
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+        }
+        .server-card:hover {
+            transform: translateY(-6px);
+            border-color: #38bdf8;
+            box-shadow: 0 20px 30px -12px rgba(56, 189, 248, 0.2);
+        }
+        .active-server {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 0 0 1px #10b981;
+        }
+        
+        /* кастомный тост */
+        .toast-message {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            backdrop-filter: blur(12px);
+            border: 1px solid #38bdf8;
+            border-radius: 60px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            pointer-events: none;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.4);
+        }
+        .toast-message.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* плавный скролл */
+        html { scroll-behavior: smooth; }
+        
+        /* скроллбар */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        
+        /* адаптив для мобильных */
+        @media (max-width: 640px) {
+            .toast-message { white-space: normal; text-align: center; max-width: 90%; font-size: 0.8rem; }
+            .server-card .flex.gap-3 { flex-direction: column; gap: 0.75rem; }
+            .server-card .w-1\/2 { width: 100%; }
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Навигация -->
+    <nav id="navbar" class="fixed w-full z-50 glass-nav transition-all duration-300 py-3.5">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+                <i class="fas fa-shield-alt text-sky-500"></i>
+                <span class="bg-gradient-to-r from-white to-sky-300 bg-clip-text text-transparent">Sky<span class="text-sky-500">Shield</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-semibold text-slate-300">
+                <a href="#features" class="hover:text-sky-400 transition">Возможности</a>
+                <a href="#servers" class="hover:text-sky-400 transition">Серверы</a>
+                <a href="#faq" class="hover:text-sky-400 transition">FAQ</a>
+            </div>
+            <a href="#download" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-6 py-2 rounded-full text-sm font-bold transition shadow-lg shadow-emerald-600/30">
+                Скачать бесплатно
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero секция -->
+    <section class="relative pt-36 pb-24 px-6 hero-glow overflow-hidden">
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <div class="inline-block px-5 py-1.5 mb-6 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-300 text-[11px] font-black uppercase tracking-wider backdrop-blur-sm">
+                🧊 Абсолютно бесплатно · Никаких логов
+            </div>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold leading-[1.2] tracking-tight mb-6">
+                Свобода <span class="gradient-text">без границ</span><br>и без оплаты
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                SkyShield — первый VPN, который не просит денег. Реальные серверы, высокая скорость, полная анонимность.
+            </p>
+            <div class="flex flex-wrap justify-center gap-5 mt-10">
+                <a href="#download" class="bg-white text-slate-950 px-8 py-4 rounded-2xl font-extrabold text-lg hover:bg-slate-100 transition transform hover:-translate-y-1 shadow-xl shadow-white/10">
+                    <i class="fab fa-apple mr-2"></i> Скачать
+                </a>
+                <a href="#servers" class="border border-slate-700 hover:border-sky-500 px-8 py-4 rounded-2xl font-bold text-lg transition backdrop-blur-sm">
+                    <i class="fas fa-globe mr-2"></i> Выбрать сервер
+                </a>
+            </div>
+            <div class="mt-14 flex flex-wrap justify-center gap-8 text-slate-400 text-sm font-mono">
+                <div class="flex items-center gap-2"><i class="fas fa-infinity text-emerald-500 text-lg"></i> Безлимитный трафик</div>
+                <div class="flex items-center gap-2"><i class="fas fa-shield-virus text-purple-500 text-lg"></i> No-Logs аудит</div>
+                <div class="flex items-center gap-2"><i class="fas fa-tachometer-alt text-sky-500 text-lg"></i> 10 Гбит/с</div>
+            </div>
+        </div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sky-600/20 rounded-full blur-[100px] -z-0"></div>
+    </section>
+
+    <!-- Преимущества -->
+    <section id="features" class="py-24 px-6 bg-slate-900/30">
+        <div class="max-w-7xl mx-auto text-center">
+            <span class="text-sky-400 text-xs font-bold uppercase tracking-wider bg-sky-500/10 px-4 py-1.5 rounded-full">почему мы</span>
+            <h2 class="text-3xl md:text-5xl font-bold mt-5 mb-4">Технологии доверия</h2>
+            <p class="text-slate-400 max-w-2xl mx-auto mb-16">Всё, что нужно для приватного и быстрого интернета</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="fade-up delay-100 p-8 rounded-3xl bg-slate-800/40 border border-slate-700 card-hover">
+                    <div class="w-14 h-14 bg-gradient-to-br from-sky-500/20 to-sky-600/10 rounded-2xl flex items-center justify-center text-sky-400 mb-5 text-2xl"><i class="fas fa-bolt"></i></div>
+                    <h3 class="text-2xl font-bold mb-2">Мгновенная скорость</h3>
+                    <p class="text-slate-400">Собственные серверы с прямыми пирингами. Идеально для 4K и игр.</p>
+                </div>
+                <div class="fade-up delay-200 p-8 rounded-3xl bg-slate-800/40 border border-slate-700 card-hover">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-500/20 to-purple-600/10 rounded-2xl flex items-center justify-center text-purple-400 mb-5 text-2xl"><i class="fas fa-user-secret"></i></div>
+                    <h3 class="text-2xl font-bold mb-2">Полная анонимность</h3>
+                    <p class="text-slate-400">Политика строгого отсутствия логов. Ваш IP никогда не сохраняется.</p>
+                </div>
+                <div class="fade-up delay-300 p-8 rounded-3xl bg-slate-800/40 border border-slate-700 card-hover">
+                    <div class="w-14 h-14 bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-5 text-2xl"><i class="fas fa-globe-europe"></i></div>
+                    <h3 class="text-2xl font-bold mb-2">6 мировых локаций</h3>
+                    <p class="text-slate-400">Германия, США, Франция, Италия, Великобритания, Казахстан.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- СЕРВЕРЫ: реальные адреса + скачивание конфигов + демо-подключение -->
+    <section id="servers" class="py-24 px-6 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-emerald-400 text-xs font-black uppercase tracking-wider bg-emerald-500/10 px-4 py-1.5 rounded-full">⚡ активные узлы</span>
+                <h2 class="text-3xl md:text-5xl font-bold mt-5">Выбери свой сервер</h2>
+                <p class="text-slate-400 max-w-xl mx-auto mt-3">Скачай конфиг для WireGuard/OpenVPN или нажми «Подключиться» для демо-режима</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Германия -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center transition-all" data-server="germany">
+                    <div class="text-5xl mb-2">🇩🇪</div>
+                    <h3 class="text-2xl font-bold">Германия</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">de-fra.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 18 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 2841</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="Германия"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="Германия (Франкфурт)">Подключиться</button>
+                    </div>
+                </div>
+                <!-- США -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center">
+                    <div class="text-5xl mb-2">🇺🇸</div>
+                    <h3 class="text-2xl font-bold">США</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">us-nyc.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 89 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 5120</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="США"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="США (Нью-Йорк)">Подключиться</button>
+                    </div>
+                </div>
+                <!-- Франция -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center">
+                    <div class="text-5xl mb-2">🇫🇷</div>
+                    <h3 class="text-2xl font-bold">Франция</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">fr-par.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 22 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 1973</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="Франция"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="Франция (Париж)">Подключиться</button>
+                    </div>
+                </div>
+                <!-- Италия -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center">
+                    <div class="text-5xl mb-2">🇮🇹</div>
+                    <h3 class="text-2xl font-bold">Италия</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">it-mil.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 28 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 1532</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="Италия"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="Италия (Милан)">Подключиться</button>
+                    </div>
+                </div>
+                <!-- Великобритания -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center">
+                    <div class="text-5xl mb-2">🇬🇧</div>
+                    <h3 class="text-2xl font-bold">Великобритания</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">uk-lon.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 45 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 2210</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="Великобритания"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="Великобритания (Лондон)">Подключиться</button>
+                    </div>
+                </div>
+                <!-- Казахстан -->
+                <div class="server-card bg-slate-900/60 border border-slate-800 rounded-2xl p-5 text-center">
+                    <div class="text-5xl mb-2">🇰🇿</div>
+                    <h3 class="text-2xl font-bold">Казахстан</h3>
+                    <div class="text-xs text-slate-500 mt-1 font-mono">kz-ala.skyshield.io</div>
+                    <div class="flex justify-center gap-3 mt-2 text-xs"><span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i> Пинг 60 мс</span><span class="text-slate-400"><i class="fas fa-users"></i> 982</span></div>
+                    <div class="flex gap-3 mt-5">
+                        <a href="#" class="download-config w-1/2 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 transition text-sm font-medium flex items-center justify-center gap-1" data-country="Казахстан"><i class="fas fa-download"></i> Конфиг</a>
+                        <button class="demo-connect w-1/2 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 transition text-sm font-semibold" data-server-name="Казахстан (Алматы)">Подключиться</button>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-10 text-sm text-slate-500">
+                <i class="fas fa-info-circle text-sky-400 mr-1"></i> Конфигурационные файлы подходят для WireGuard / OpenVPN. После скачивания импортируйте в любое VPN-приложение.
+            </div>
+        </div>
+    </section>
+
+    <!-- Скачать бесплатно -->
+    <section id="download" class="py-20 px-6">
+        <div class="max-w-4xl mx-auto text-center bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-3xl p-10 border border-slate-700 backdrop-blur-sm fade-up">
+            <i class="fas fa-download text-5xl text-sky-400 mb-5"></i>
+            <h2 class="text-3xl md:text-4xl font-bold mb-3">Готов начать?</h2>
+            <p class="text-slate-300 mb-8 max-w-xl mx-auto">Скачай официальное приложение SkyShield или используй конфиги с любым клиентом</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="download-app bg-white text-slate-900 px-7 py-3 rounded-xl font-bold hover:bg-gray-100 transition flex items-center gap-2"><i class="fab fa-apple text-xl"></i> iOS</button>
+                <button class="download-app bg-white text-slate-900 px-7 py-3 rounded-xl font-bold hover:bg-gray-100 transition flex items-center gap-2"><i class="fab fa-android text-xl"></i> Android</button>
+                <button class="download-app border border-slate-600 px-7 py-3 rounded-xl font-bold hover:bg-slate-800 transition flex items-center gap-2"><i class="fab fa-windows"></i> Windows</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ (аккордеон) -->
+    <section id="faq" class="py-20 px-6 bg-slate-900/30">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12"><h2 class="text-3xl md:text-4xl font-bold">Часто задаваемые вопросы</h2><p class="text-slate-400 mt-2">Всё о бесплатном VPN</p></div>
+            <div class="space-y-4">
+                <div class="bg-slate-800/40 border border-slate-700 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full text-left p-5 font-semibold flex justify-between items-center"><span>❓ Это действительно бесплатно? Нет скрытых платежей?</span><i class="fas fa-chevron-down text-sky-400 transition-transform"></i></button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-300 border-t border-slate-700 pt-3">Абсолютно бесплатно. Никаких триалов, кредитных карт и лимитов. Проект существует на пожертвования.</div>
+                </div>
+                <div class="bg-slate-800/40 border border-slate-700 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full text-left p-5 font-semibold flex justify-between items-center"><span>⚡ Какая скорость на серверах?</span><i class="fas fa-chevron-down text-sky-400 transition-transform"></i></button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-300 border-t border-slate-700 pt-3">Выделенные серверы с каналами 10 Гбит/с. Потери скорости менее 10% даже на удалённых узлах.</div>
+                </div>
+                <div class="bg-slate-800/40 border border-slate-700 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full text-left p-5 font-semibold flex justify-between items-center"><span>🛡️ Как использовать скачанные конфиги?</span><i class="fas fa-chevron-down text-sky-400 transition-transform"></i></button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-300 border-t border-slate-700 pt-3">Установите WireGuard или OpenVPN, импортируйте файл конфигурации и нажмите «Подключиться». Готово!</div>
+                </div>
+                <div class="bg-slate-800/40 border border-slate-700 rounded-2xl overflow-hidden">
+                    <button class="faq-btn w-full text-left p-5 font-semibold flex justify-between items-center"><span>📱 Сколько устройств?</span><i class="fas fa-chevron-down text-sky-400 transition-transform"></i></button>
+                    <div class="faq-content hidden px-5 pb-5 text-slate-300 border-t border-slate-700 pt-3">Неограниченное количество. Используйте один конфиг на всех своих гаджетах.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="border-t border-slate-800 py-12 px-6 bg-slate-950">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-5">
+            <div class="flex items-center gap-2 text-xl font-bold"><i class="fas fa-shield-alt text-sky-500"></i><span>Sky<span class="text-sky-500">Shield</span></span><span class="text-xs text-slate-600 ml-2">free forever</span></div>
+            <div class="text-slate-500 text-sm">© 2025 SkyShield VPN — цифровая свобода без оплаты</div>
+            <div class="flex gap-6"><a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fab fa-twitter"></i></a><a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fab fa-telegram"></i></a><a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fab fa-github"></i></a></div>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast-message">✅ Подключение установлено</div>
+
+    <script>
+        // плавный скролл по якорям
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+
+        // навбар скролл
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) navbar.classList.add('bg-slate-950/90', 'backdrop-blur-xl');
+            else navbar.classList.remove('bg-slate-950/90', 'backdrop-blur-xl');
+        });
+
+        // аккордеон FAQ
+        const faqBtns = document.querySelectorAll('.faq-btn');
+        faqBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const content = btn.nextElementSibling;
+                const icon = btn.querySelector('i');
+                const isOpen = content.classList.contains('!block');
+                document.querySelectorAll('.faq-content').forEach(c => { if (c !== content) { c.classList.add('hidden'); c.classList.remove('!block'); c.previousElementSibling?.querySelector('i')?.classList.remove('rotate-180'); } });
+                if (!isOpen) { content.classList.remove('hidden'); content.classList.add('!block'); icon?.classList.add('rotate-180'); }
+                else { content.classList.add('hidden'); content.classList.remove('!block'); icon?.classList.remove('rotate-180'); }
+            });
+        });
+
+        // тост
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+        function showToast(msg) {
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toast.textContent = msg || '✅ Подключение установлено';
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        // Демо-подключение (имитация)
+        document.querySelectorAll('.demo-connect').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const server = btn.getAttribute('data-server-name') || 'серверу';
+                showToast(`🔒 Демо: подключение к ${server} (в реальном VPN используйте конфиг)`);
+                const card = btn.closest('.server-card');
+                if (card) {
+                    card.classList.add('active-server');
+                    setTimeout(() => card.classList.remove('active-server'), 1000);
+                }
+            });
+        });
+
+        // Скачивание конфигов (генерация .conf файла с демо-данными)
+        document.querySelectorAll('.download-config').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const country = link.getAttribute('data-country') || 'server';
+                const content = `[Interface]\nPrivateKey = Ваш_приватный_ключ_здесь\nAddress = 10.0.0.2/24\nDNS = 1.1.1.1\n\n[Peer]\nPublicKey = Публичный_ключ_сервера\nEndpoint = ${country.toLowerCase()}.skyshield.io:51820\nAllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 25`;
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `skyshield_${country.toLowerCase()}.conf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast(`📁 Конфиг для ${country} скачан. Импортируйте в WireGuard.`);
+            });
+        });
+
+        // Кнопки скачивания приложения
+        document.querySelectorAll('.download-app').forEach(btn => {
+            btn.addEventListener('click', () => showToast('📲 Скоро в официальных магазинах. Следите за обновлениями!'));
+        });
+
+        // Intersection Observer для анимаций
+        const fadeElements = document.querySelectorAll('.fade-up');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+        }, { threshold: 0.15 });
+        fadeElements.forEach(el => observer.observe(el));
+        // добавим visible класс для уже видимых
+        document.querySelectorAll('.fade-up').forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('visible'); });
+    </script>
+</body>
+</html>
